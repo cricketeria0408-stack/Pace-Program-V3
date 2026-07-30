@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0F1419" />
+<title>Pace Program — 125 by March 2027</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="brand">
+      <div class="brand-label">PACE PROGRAM · v2</div>
+      <div class="brand-title" id="brandTitle">125 · March 2027</div>
+    </div>
+    <div class="hdr-stats" id="hdrStats"></div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs" role="tablist">
+    <button data-tab="today" class="tab active"><span class="tab-num">01</span><span class="tab-lbl">Today</span></button>
+    <button data-tab="session" class="tab"><span class="tab-num">02</span><span class="tab-lbl">Session</span></button>
+    <button data-tab="progress" class="tab"><span class="tab-num">03</span><span class="tab-lbl">Progress</span></button>
+    <button data-tab="log" class="tab"><span class="tab-num">04</span><span class="tab-lbl">Log</span></button>
+    <button data-tab="match" class="tab"><span class="tab-num">05</span><span class="tab-lbl">Match</span></button>
+  </nav>
+
+  <main class="main">
+
+  <!-- ================= TODAY ================= -->
+  <section class="tab-body active" id="tab-today">
+    <div class="panel panel-arc">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">01·A</span><h2>Speed arc</h2></div>
+        <span class="pill" id="phasePill">—</span>
+      </div>
+      <div id="arcContainer"></div>
+      <div id="arcStatus"></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title"><span class="panel-num">01·B</span><h2>Today</h2></div>
+          <span class="pill" id="todayDayPill">—</span>
+        </div>
+        <div id="todayPlan"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title"><span class="panel-num">01·C</span><h2>The one cue</h2></div>
+        </div>
+        <p class="cue-line" id="cueLine">Land tall. Post up.</p>
+        <p class="cue-desc" id="cueDesc">Every ball this week — one cue only. Front foot lands with the leg pre-tensed. Knee does not cave forward.</p>
+        <div class="divider"></div>
+        <div class="kv"><span class="k">Days to target</span><span class="v mono" id="daysTo">—</span></div>
+        <div class="kv"><span class="k">Sessions logged</span><span class="v mono" id="sessionsLogged">—</span></div>
+        <div class="kv"><span class="k">Weekly streak</span><span class="v mono" id="weekStreak">—</span></div>
+        <div id="todayDrillNudge"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">01·D</span><h2>Quick log</h2></div>
+      </div>
+      <div class="grid g3">
+        <div>
+          <label>Speed today (km/h)</label>
+          <input type="number" id="qlSpeed" step="0.1" placeholder="e.g. 112.5" inputmode="decimal" />
+        </div>
+        <div>
+          <label>Bodyweight (kg)</label>
+          <input type="number" id="qlWeight" step="0.1" placeholder="e.g. 74.5" inputmode="decimal" />
+        </div>
+        <div class="btn-wrap">
+          <button class="btn primary" id="qlSaveBtn">Save</button>
+        </div>
+      </div>
+      <p class="hint">Weekly speed reading is the single most important input. Sunday 8-10 balls, average middle 6.</p>
+    </div>
+  </section>
+
+  <!-- ================= SESSION ================= -->
+  <section class="tab-body" id="tab-session">
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">02·A</span><h2>Program timeline</h2></div>
+        <span class="pill" id="currentBlockPill">—</span>
+      </div>
+      <div id="ganttContainer"></div>
+      <div id="blockCards"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">02·B</span><h2>Bowling drills · from video log</h2></div>
+        <span class="pill amber" id="drillsPill">alongside sessions</span>
+      </div>
+      <p class="hint" style="margin-bottom:14px">Do these alongside your regular session. They come from Claude's video analysis and retire automatically once the fault is gone.</p>
+      <div id="bowlingDrills"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">02·C</span><h2>Build today's session</h2></div>
+      </div>
+      <div class="grid g3">
+        <div>
+          <label>Session type</label>
+          <select id="sessType"></select>
+        </div>
+        <div>
+          <label>Bodyweight</label>
+          <input type="number" id="sessBw" step="0.1" inputmode="decimal" />
+        </div>
+        <div class="btn-wrap">
+          <button class="btn" id="buildSessBtn">Generate →</button>
+        </div>
+      </div>
+      <p class="hint" id="sessPhaseNote"></p>
+    </div>
+
+    <div class="panel session-out" id="sessionOut">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">02·D</span><h2 id="sessionOutTitle">Session</h2></div>
+        <span class="pill" id="sessionOutPill"></span>
+      </div>
+      <div id="sessionOutNote"></div>
+      <div id="sessionOutBody"></div>
+      <div class="row row-actions">
+        <button class="btn ghost" id="closeSessBtn">Close</button>
+        <button class="btn primary" id="doneSessBtn">Mark session complete</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROGRESS ================= -->
+  <section class="tab-body" id="tab-progress">
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">03·A</span><h2>This week</h2></div>
+      </div>
+      <div id="ringsRow" class="rings-row"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">03·B</span><h2>Speed history</h2></div>
+        <button class="btn sm" id="addSpeedBtn">+ Add reading</button>
+      </div>
+      <div id="speedFormWrap" class="inline-form"></div>
+      <svg class="chart" id="speedChart"></svg>
+      <div id="speedTableWrap"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">03·C</span><h2>Personal bests</h2></div>
+      </div>
+      <div id="pbGrid" class="pb-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">03·D</span><h2>Milestones</h2></div>
+      </div>
+      <div id="milestoneGrid" class="ms-grid"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">03·E</span><h2>Monthly roadmap</h2></div>
+        <span class="pill" id="roadmapStatus">—</span>
+      </div>
+      <div id="roadmapBody"></div>
+    </div>
+
+    <div class="panel" id="replanPanel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">03·F</span><h2>Re-plan</h2></div>
+        <span class="pill amber">Off pace</span>
+      </div>
+      <div id="replanBody"></div>
+    </div>
+  </section>
+
+  <!-- ================= LOG ================= -->
+  <section class="tab-body" id="tab-log">
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">04·A</span><h2>Profile &amp; program</h2></div>
+        <button class="btn sm" id="saveProfileBtn">Save</button>
+      </div>
+      <div class="grid g3">
+        <div><label>Baseline speed (km/h)</label><input type="number" id="pBaseline" step="0.1" inputmode="decimal" /></div>
+        <div><label>Target speed (km/h)</label><input type="number" id="pTarget" step="0.5" inputmode="decimal" /></div>
+        <div><label>Target date</label><input type="date" id="pTargetDate" /></div>
+        <div><label>Program start</label><input type="date" id="pStart" /></div>
+        <div><label>Current bodyweight (kg)</label><input type="number" id="pBw" step="0.1" inputmode="decimal" /></div>
+        <div><label>Bowling arm</label><select id="pArm"><option value="R">Right</option><option value="L">Left</option></select></div>
+      </div>
+      <div style="margin-top:14px">
+        <label>Med ball weight (all med-ball drills use this)</label>
+        <div class="mb-chips" id="medBallChips"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">04·B</span><h2>Morning reminders</h2></div>
+      </div>
+      <p class="para">Export a 90-day recurring 8am reminder as a calendar file. Import to Google Calendar on Pixel and reminders fire at 8am with a rotating cue tied to your current phase.</p>
+      <div class="row">
+        <button class="btn" id="exportIcsBtn">⤓ Export reminders (.ics)</button>
+        <span class="hint hint-inline" id="icsHint">Rotates weekly. Regenerate anytime.</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">04·C</span><h2>Physical retest</h2></div>
+        <button class="btn sm" id="addTestBtn">+ Add retest</button>
+      </div>
+      <p class="hint">Repeat every 6 weeks. Same protocol as PaceLab.</p>
+      <div id="testFormWrap" class="inline-form"></div>
+      <div id="testTableWrap"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">04·D</span><h2>Video log</h2></div>
+        <button class="btn sm" id="addVideoBtn">+ Add video</button>
+      </div>
+      <p class="hint">Links + notes only. Upload the video to your Claude chat for actual frame-by-frame analysis, paste the URL here.</p>
+      <div id="videoFormWrap" class="inline-form"></div>
+      <div id="videoListWrap"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">04·E</span><h2>Recent workouts</h2></div>
+      </div>
+      <div id="workoutHist"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">04·F</span><h2>Backup &amp; restore</h2></div>
+      </div>
+      <div class="row row-wrap">
+        <button class="btn" id="exportBtn">⤓ Export JSON</button>
+        <button class="btn" id="importBtn">⤒ Import JSON</button>
+        <input type="file" id="importFile" accept=".json" hidden />
+        <button class="btn ghost danger" id="resetBtn">Reset all data</button>
+      </div>
+      <p class="hint">Data lives in browser localStorage. Export weekly.</p>
+    </div>
+  </section>
+
+  <!-- ================= MATCH ================= -->
+  <section class="tab-body" id="tab-match">
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">05·A</span><h2>Log a match / spell</h2></div>
+        <button class="btn sm" id="newMatchBtn">+ New entry</button>
+      </div>
+      <div id="matchFormWrap" class="inline-form"></div>
+      <div id="matchHistWrap"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="panel-num">05·B</span><h2>Patterns</h2></div>
+      </div>
+      <div id="matchPatterns"></div>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- Celebration overlay -->
+  <div class="celebrate" id="celebrate" aria-hidden="true">
+    <div class="celebrate-inner">
+      <div class="celebrate-label" id="celebLabel"></div>
+      <div class="celebrate-title mono" id="celebTitle"></div>
+      <div class="celebrate-desc" id="celebDesc"></div>
+    </div>
+    <div class="celebrate-particles" id="celebParticles"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/program.js"></script>
+<script src="js/faults.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/sessions.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/match.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/reminders.js"></script>
+<script src="js/animations.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>
