@@ -1,7 +1,7 @@
 # Pace Program
 
 A personal cricket fast-bowling coaching app.  
-Target: **125 km/h by March 2027.**
+Target: **125 km/h by end of August 2027** · checkpoint **111 km/h by 31 March 2027** (re-planned Dec 2026 from 106 km/h).
 
 Built to run locally on your Pixel phone with a `file://` URL. No server, no login, no cloud. All data lives in your browser (`localStorage`).
 
@@ -19,7 +19,9 @@ pace-program/
 │   ├── icon-192.png
 │   └── icon-512.png
 ├── js/
-│   ├── state.js            — Storage, defaults, utilities
+│   ├── state.js            — Storage, defaults, utilities, migrations
+│   ├── backcare.js         — V4: back block, daily back gate, drill swaps, plyo stages
+│   ├── faults.js           — Video-log fault engine
 │   ├── program.js          — Calendar blocks + roadmap
 │   ├── exercises.js        — Exercise library + prescriptions
 │   ├── sessions.js         — Session builder
@@ -136,3 +138,23 @@ Refresh the page after editing. No build step, no npm, no compile.
 ---
 
 Ship it.
+
+
+---
+
+## V4 (Dec 2026)
+
+**Daily order:** rate the back (0-10) → 15-min back block → build today's session.
+
+**Back gate**
+- 0-2 green: full plan
+- 3-4 amber: impact plyos, loaded bending, overhead/slam throws, sprints and weighted balls swapped for back-safe versions; plyo stage drops one level for 7 days
+- 5+ red: session replaced by a recovery day (easy bike + core). See a doctor if pain spreads into the leg, or for numbness, tingling or weakness.
+
+**Plyo stages** (set by block): 1 landing + stick → 2 bounding + lateral → 3 reactive.
+
+**Calendar:** Back reset (Dec 26–Jan 18) → Indoor power I (Jan 19–Feb 7) → Indoor power II (Feb 8–28) → Outdoor return (Mar) → Checkpoint test (Mar 29–Apr 11) → Pre-season → In-season 2027 → 125 test (Aug 16–31).
+
+**Body:** log weight + waist (belt line) weekly in Quick log. The waist tracks fat vs muscle better than the scale.
+
+**Updating:** the app migrates your existing data automatically on first open. Export JSON first anyway.
