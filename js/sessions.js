@@ -5,24 +5,55 @@ PP.buildSession = (opts) => {
   const bw = opts.bw || PP.latestWeight() || 75;
   const block = PP.getCurrentBlock();
   let sessType = opts.type;
-  if (!sessType || sessType === 'auto') {
-    sessType = PP.getPlannedSessionType(new Date());
+  if (!sessType || sessType === 'auto') sessType = PP.getPlannedSessionType(new Date());
+
+  const gate = PP.backGate();
+  const plyo = PP.effectivePlyoStage();
+  const swaps = [];
+  let redOverride = false;
+
+  // RED: any training session becomes a back recovery day
+  if (gate.level === 'red' && sessType !== 'off' && !opts.ignoreGate) {
+    swaps.push({ from: PP.SESSION_TEMPLATES[sessType] ? PP.SESSION_TEMPLATES[sessType].label : sessType, to: 'BACK RECOVERY DAY' });
+    sessType = 'back_recovery';
+    redOverride = true;
   }
   const tpl = PP.SESSION_TEMPLATES[sessType];
   if (!tpl) return null;
-  const exercises = tpl.ex.map(exId => {
+
+  // expand the staged plyo slot
+  let ids = [];
+  tpl.ex.forEach(id => { if (id === 'plyo_stage') ids.push(...PP.PLYO_STAGES[plyo.stage]); else ids.push(id); });
+
+  // AMBER: swap impact / flexion / spinal-load drills
+  if (gate.level === 'amber' && !opts.ignoreGate) {
+    ids = ids.map(id => {
+      if (Object.prototype.hasOwnProperty.call(PP.AMBER_SWAPS, id)) {
+        const to = PP.AMBER_SWAPS[id];
+        swaps.push({ from: PP.EX[id] ? PP.EX[id].name : id, to: to ? PP.EX[to].name : 'removed' });
+        return to;
+      }
+      return id;
+    }).filter(Boolean);
+  }
+  ids = ids.filter((id, i) => ids.indexOf(id) === i); // dedupe after swaps
+
+  const exercises = ids.map(exId => {
     const ex = PP.EX[exId];
     if (!ex) return null;
     const st = PP.state.exerciseState[exId] || { prog: 0, sessions: 0 };
     const p = ex.prescribe(bw, block.id, st.prog);
     return { id: exId, name: ex.name, cat: ex.cat, ...p };
   }).filter(Boolean);
+
+  const usesPlyo = tpl.ex.includes('plyo_stage');
   return {
     type: sessType,
     label: tpl.label,
     note: PP.getSessionNote(sessType),
-    block: block,
-    exercises: exercises
+    block, gate, swaps, redOverride,
+    plyo: usesPlyo ? plyo : null,
+    exercises
   };
 };
 
@@ -30,7 +61,7 @@ PP.getAllSessionTypes = () => {
   return [
     { value: 'auto', label: 'Auto (from your calendar)' },
     ...Object.keys(PP.SESSION_TEMPLATES)
-      .filter(k => k !== 'off')
+      .filter(k => k !== 'off' && k !== 'back_recovery')
       .map(k => ({ value: k, label: PP.SESSION_TEMPLATES[k].label }))
   ];
 };
@@ -39,6 +70,9 @@ PP.getAllSessionTypes = () => {
 PP.applyProgression = (exId, rpe) => {
   if (!rpe) return;
   const progressive = ['bulg','slrdl','hip_thrust','tbdl','step_up','reverse_lunge','goblet_squat','db_row','landmine','db_bench','overhead_press','suitcase'];
+  // never auto-increase spinal-loading lifts on a day the back was rated 3+
+  const g = PP.backGate();
+  if (g.level === 'amber' || g.level === 'red') { if (rpe <= 7) rpe = 8; }
   if (!progressive.includes(exId)) {
     // just increment session counter
     const st = PP.state.exerciseState[exId] || { prog: 0, sessions: 0 };

@@ -22,6 +22,8 @@ PP.UI.header = () => {
       <div class="stat-label">Days left</div>
       <div class="stat-val mono" id="hdrDays">${daysLeft}</div>
     </div>`;
+  const bt = document.getElementById('brandTitle');
+  if (bt) bt.textContent = `${tgt} · ${new Date(PP.state.program.targetDate).toLocaleDateString('en', { month: 'short', year: 'numeric' })}`;
   const block = PP.getCurrentBlock();
   const pill = document.getElementById('phasePill');
   pill.textContent = block.label;
@@ -38,8 +40,13 @@ PP.UI.todayPlan = () => {
   const note = PP.getSessionNote(sessType);
   document.getElementById('todayDayPill').textContent = now.toLocaleDateString('en', { weekday: 'short' }).toUpperCase();
   const isOff = sessType === 'off';
+  const gt = PP.backGate();
+  const gateLine = isOff ? '' : gt.level === 'red' ? `<div class="callout">Back ${gt.pain}/10 — today becomes a <b>recovery day</b>.</div>`
+    : gt.level === 'amber' ? `<div class="callout warn">Back ${gt.pain}/10 — risky drills will be swapped.</div>`
+    : gt.level === 'unrated' ? `<p class="hint">Rate your back below first — it decides this session.</p>` : '';
   document.getElementById('todayPlan').innerHTML = `
     <div style="margin-bottom:10px"><span class="badge">${label}</span></div>
+    ${gateLine}
     <p class="para" style="margin-bottom:12px">${note}</p>
     ${isOff ? '<div class="hint">Nothing planned. Rest is training.</div>' :
       `<button class="btn primary" id="buildTodayBtn">Build this session →</button>`}
@@ -70,6 +77,96 @@ PP.UI.todayPlan = () => {
   }
 };
 
+// ============ BACK PANEL (v4) ============
+PP.UI.backPanel = () => {
+  const chips = document.getElementById('painChips');
+  if (!chips) return;
+  const e = PP.peekBackEntry();
+  const cur = e ? e.pain : null;
+  chips.innerHTML = Array.from({ length: 11 }, (_, v) => {
+    const cls = v >= 5 ? 'r' : v >= 3 ? 'a' : 'g';
+    return `<button type="button" class="pain-chip ${cls} ${cur === v ? 'selected' : ''}" data-pain="${v}">${v}</button>`;
+  }).join('');
+
+  const g = PP.backGate();
+  const pill = document.getElementById('backGatePill');
+  const note = document.getElementById('backGateNote');
+  const map = {
+    green: ['GREEN · FULL PLAN', 'pill green', `<div class="callout ok">Full plan today. Keep doing the block.</div>`],
+    amber: ['AMBER · SWAPS ON', 'pill amber', `<div class="callout warn">Impact plyos, loaded bending and sprints are swapped for back-safe versions automatically. Weighted balls off.</div>`],
+    red:   ['RED · RECOVERY', 'pill red', `<div class="callout">No gym power, no bowling today — recovery session instead. If pain goes into the leg, or you get numbness, tingling or weakness, see your doctor.</div>`],
+    unrated: ['RATE IT', 'pill', `<p class="hint">Tap a number. It takes one second and decides today's session.</p>`]
+  };
+  const m = map[g.level];
+  pill.textContent = m[0]; pill.className = m[1];
+  note.innerHTML = g.source === 'yesterday' ? `<p class="hint">Using yesterday's rating (${g.pain}) until you rate today.</p>` + m[2] : m[2];
+
+  const done = e ? e.items : [];
+  document.getElementById('backBlockTitle').textContent = `${Math.round(PP.BACK_BLOCK_MIN)}-min back block · ${done.length}/${PP.BACK_BLOCK.length}`;
+  const st = PP.getBackStreak();
+  document.getElementById('backStreak').textContent = `${st} day streak`;
+  document.getElementById('backBlockList').innerHTML = PP.BACK_BLOCK.map((b, i) => {
+    const d = done.includes(i);
+    return `<div class="back-item">
+      <div class="drill-check ${d ? 'done' : ''}" data-backitem="${i}">✓</div>
+      <div class="drill-main">
+        <div class="drill-name ${d ? 'done' : ''}">${b.name}</div>
+        <div class="drill-rx">${b.rx}</div>
+        <div class="drill-note">${b.note}</div>
+      </div>
+    </div>`;
+  }).join('');
+};
+
+// ============ BACK & BODY TREND (v4) ============
+PP.UI.bodyTrend = () => {
+  const wrap = document.getElementById('bodyTrend');
+  if (!wrap) return;
+  // pain sparkline, last 28 days
+  const days = [];
+  for (let i = 27; i >= 0; i--) {
+    const d = PP.localDate(PP.addDays(new Date(), -i));
+    const e = PP.peekBackEntry(d);
+    days.push({ d, pain: e && e.pain != null ? e.pain : null, block: PP.backBlockDone(d) });
+  }
+  const w = 560, h = 90, pad = 6, bw = (w - pad * 2) / days.length;
+  const bars = days.map((x, i) => {
+    const xx = pad + i * bw;
+    const col = x.pain == null ? '#262E3A' : x.pain >= 5 ? '#E63946' : x.pain >= 3 ? '#F4A261' : '#7FB069';
+    const hh = x.pain == null ? 4 : Math.max(4, (x.pain / 10) * (h - 24));
+    const dot = x.block ? `<circle cx="${xx + bw / 2}" cy="${h - 4}" r="2.2" fill="#4A9EFF"/>` : '';
+    return `<rect x="${xx + 1}" y="${h - 12 - hh}" width="${bw - 2}" height="${hh}" rx="2" fill="${col}"/>${dot}`;
+  }).join('');
+  const rated = days.filter(x => x.pain != null);
+  const avg = rated.length ? (rated.reduce((a, b) => a + b.pain, 0) / rated.length).toFixed(1) : '—';
+  const blocks = days.filter(x => x.block).length;
+
+  // weekly body entries
+  const wl = [...PP.state.weightLog].sort((a, b) => a.date.localeCompare(b.date));
+  const withWaist = wl.filter(x => x.waist);
+  const first = withWaist[0], last = withWaist[withWaist.length - 1];
+  const waistDelta = first && last && first !== last ? (last.waist - first.waist) : null;
+  const rows = [...wl].reverse().slice(0, 8);
+  let warn = '';
+  // your own trigger: weight gain. Flag a fast rise in waist.
+  if (withWaist.length >= 2) {
+    const a = withWaist[withWaist.length - 2], b = last;
+    if (b.waist - a.waist >= 1.5) warn = `<div class="callout warn"><b>Waist up ${(b.waist - a.waist).toFixed(1)} cm since ${a.date}.</b> Weight gain is one of your back triggers — worth tightening food this week.</div>`;
+  }
+
+  wrap.innerHTML = `
+    <div class="grid g3">
+      <div class="pb"><div class="pb-label">Avg back pain · 28d</div><div class="pb-value mono">${avg}<small>/10</small></div></div>
+      <div class="pb"><div class="pb-label">Back blocks · 28d</div><div class="pb-value mono">${blocks}<small>/28</small></div></div>
+      <div class="pb"><div class="pb-label">Waist change</div><div class="pb-value mono">${waistDelta == null ? '—' : (waistDelta > 0 ? '+' : '') + waistDelta.toFixed(1)}<small>cm</small></div><div class="pb-meta">${first ? 'since ' + first.date : 'log waist weekly'}</div></div>
+    </div>
+    <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${bars}</svg>
+    <p class="hint">Bars = daily back rating (green 0-2, amber 3-4, red 5+). Blue dot = 15-min block done.</p>
+    ${warn}
+    ${rows.length ? `<table><thead><tr><th>Date</th><th>Weight</th><th>Waist</th></tr></thead><tbody>${rows.map(r => `<tr><td class="mono">${r.date}</td><td class="mono">${r.bw != null ? r.bw + ' kg' : '—'}</td><td class="mono">${r.waist ? r.waist + ' cm' : '—'}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Log weight + waist once a week from Quick log.</div>'}
+  `;
+};
+
 // ============ SESSION SELECT ============
 PP.UI.sessionSelectOptions = () => {
   const sel = document.getElementById('sessType');
@@ -86,7 +183,14 @@ PP.UI.renderSession = (sess) => {
   pill.textContent = sess.block.label;
   pill.style.color = sess.block.color;
   pill.style.borderColor = sess.block.color;
-  document.getElementById('sessionOutNote').innerHTML = `<p class="para" style="margin-bottom:16px">${sess.note}</p>`;
+  let extra = '';
+  const g = sess.gate || { level: 'unrated' };
+  if (g.level === 'unrated') extra += `<div class="callout info"><b>Back not rated today.</b> Rate it on the Today tab — the session adjusts itself on a bad day.</div>`;
+  if (g.level === 'green') extra += `<div class="callout ok"><b>Back ${g.pain}/10 · green.</b> Full session.</div>`;
+  if (g.level === 'amber') extra += `<div class="callout warn"><b>Back ${g.pain}/10 · amber.</b> Impact, loaded bending and heavy spinal load swapped out:<ul class="swap-list">${sess.swaps.map(x => `<li>${x.from} → <b>${x.to}</b></li>`).join('')}</ul></div>`;
+  if (g.level === 'red') extra += `<div class="callout"><b>Back ${g.pain}/10 · red.</b> ${sess.redOverride ? 'Today\'s session replaced by a recovery day.' : ''} If pain spreads into the leg, or you get numbness or tingling, see your doctor.</div>`;
+  if (sess.plyo) extra += `<p class="hint" style="margin-top:10px">Plyo stage <b>${sess.plyo.stage}</b>${sess.plyo.dropped ? ` (dropped from ${sess.plyo.base} — back flared in the last 7 days)` : ''}: ${sess.plyo.stage === 1 ? 'landing + stick' : sess.plyo.stage === 2 ? 'bounding + lateral' : 'reactive'}.</p>`;
+  document.getElementById('sessionOutNote').innerHTML = `<p class="para" style="margin-bottom:10px">${sess.note}</p>${extra}<div style="height:10px"></div>`;
   const body = document.getElementById('sessionOutBody');
   if (!sess.exercises.length) {
     body.innerHTML = '<div class="empty">No exercises today — recovery is the training.</div>';
@@ -192,6 +296,10 @@ PP.UI.roadmap = () => {
         const diff = (cur || PP.state.program.baseline) - m.targetSpeed;
         status = diff >= 0 ? '<span class="pill green">on pace</span>' : diff >= -1.5 ? `<span class="pill amber">-${Math.abs(diff).toFixed(1)}</span>` : `<span class="pill red">-${Math.abs(diff).toFixed(1)}</span>`;
       } else if (isPast) status = '<span class="pill">past</span>';
+      const cp = PP.state.program.checkpoint;
+      const cpDate = cp ? new Date(cp.date) : null;
+      const isCp = cpDate && m.monthDate.getFullYear() === cpDate.getFullYear() && m.monthDate.getMonth() === cpDate.getMonth();
+      if (isCp && !status) status = `<span class="pill blue">checkpoint ${cp.speed}</span>`;
       return `<tr>
         <td class="mono">${m.label}</td>
         <td><span style="color:${m.color}">●</span> ${m.blockLabel}</td>
@@ -493,6 +601,7 @@ PP.UI.renderProgressTab = () => {
   PP.UI.pbGrid();
   PP.UI.milestoneGrid();
   PP.UI.roadmap();
+  PP.UI.bodyTrend();
 };
 
 PP.UI.renderLogTab = () => {
@@ -505,6 +614,7 @@ PP.UI.renderLogTab = () => {
 // ============ FULL RENDER ============
 PP.UI.renderAll = () => {
   PP.UI.header();
+  PP.UI.backPanel();
   PP.Charts.arc();
   PP.UI.todayPlan();
   PP.UI.renderProgressTab();

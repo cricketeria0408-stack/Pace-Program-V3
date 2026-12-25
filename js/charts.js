@@ -70,6 +70,14 @@ PP.Charts.arc = () => {
       PP.Charts.replan(diff);
     }
   } else status.innerHTML = '';
+
+  // V4 checkpoint
+  const cp = PP.state.program.checkpoint;
+  if (cp && PP.today() <= cp.date) {
+    const days = PP.daysBetween(PP.today(), cp.date);
+    const gap = cp.speed - (cur || baseline);
+    status.innerHTML += `<div class="callout info"><b>Checkpoint: ${cp.speed} km/h by ${new Date(cp.date).toLocaleDateString('en', { day: 'numeric', month: 'short' })}.</b> ${gap > 0 ? `+${gap.toFixed(1)} to go in ${days} days.` : 'Already there.'} Hit it and 125 by August stays live. Miss it by 2+ and the re-plan panel offers a later date.</div>`;
+  }
 };
 
 // ============ SPEED HISTORY CHART ============

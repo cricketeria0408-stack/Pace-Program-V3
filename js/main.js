@@ -20,19 +20,22 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('qlSaveBtn').addEventListener('click', () => {
     const s = parseFloat(document.getElementById('qlSpeed').value);
     const w = parseFloat(document.getElementById('qlWeight').value);
-    if (!s && !w) { PP.Anim.toast('Enter speed or bodyweight', 'error'); return; }
+    const wa = parseFloat(document.getElementById('qlWaist').value);
+    if (!s && !w && !wa) { PP.Anim.toast('Enter speed, weight or waist', 'error'); return; }
     if (s) {
       PP.state.speedLog.push({ date: PP.today(), speed: s, context: 'nets' });
       if (!PP.state.program.baseline) PP.state.program.baseline = s;
       PP.Anim.checkSpeedPR(s);
     }
-    if (w) {
-      PP.state.weightLog.push({ date: PP.today(), bw: w });
-      PP.state.profile.bodyweight = w;
+    if (w || wa) {
+      const entry = { date: PP.today(), bw: w || null };
+      if (wa) entry.waist = wa;
+      if (!w) entry.bw = PP.latestWeight();
+      PP.state.weightLog.push(entry);
+      if (w) PP.state.profile.bodyweight = w;
     }
     PP.save();
-    document.getElementById('qlSpeed').value = '';
-    document.getElementById('qlWeight').value = '';
+    ['qlSpeed','qlWeight','qlWaist'].forEach(id => document.getElementById(id).value = '');
     PP.UI.renderAll();
     setTimeout(() => PP.Anim.checkAndCelebrateMilestones(), 300);
     PP.Anim.toast('Saved', 'success');
@@ -240,6 +243,34 @@ document.addEventListener('DOMContentLoaded', () => {
       PP.UI.renderAll();
       PP.Anim.toast('Plan updated', 'success');
     }
+  });
+
+  // ============ BACK PANEL (v4) ============
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest('.pain-chip');
+    if (chip && chip.dataset.pain != null) {
+      const v = parseInt(chip.dataset.pain);
+      PP.setBackPain(v);
+      PP.UI.backPanel();
+      PP.UI.bodyTrend();
+      const lvl = PP.backGate().level;
+      PP.Anim.toast(lvl === 'red' ? 'Red — recovery day today' : lvl === 'amber' ? 'Amber — risky drills swapped' : 'Green — full plan', lvl === 'green' ? 'success' : 'error');
+      return;
+    }
+    const item = e.target.closest('[data-backitem]');
+    if (item) {
+      const complete = PP.toggleBackItem(parseInt(item.dataset.backitem));
+      PP.UI.backPanel();
+      PP.UI.bodyTrend();
+      if (complete) { PP.Anim.toast(`Back block done · ${PP.getBackStreak()} day streak`, 'success'); setTimeout(() => PP.Anim.checkAndCelebrateMilestones(), 300); }
+    }
+  });
+  document.getElementById('backAllBtn').addEventListener('click', () => {
+    PP.completeBackBlock();
+    PP.UI.backPanel();
+    PP.UI.bodyTrend();
+    PP.Anim.toast(`Back block done · ${PP.getBackStreak()} day streak`, 'success');
+    setTimeout(() => PP.Anim.checkAndCelebrateMilestones(), 300);
   });
 
   // ============ MED BALL WEIGHT CHIPS ============

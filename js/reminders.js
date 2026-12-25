@@ -50,6 +50,48 @@ PP.Reminders.MESSAGES = {
     'Feel the free arm speed.',
     'This is where the gun catches up.'
   ],
+  back_reset: [
+    'Rate the back. Then the 15-min block.',
+    'Bend from the hips, not the belt line.',
+    'Land and stick. Quality before height.',
+    'Bike today. Fat off, back happy.',
+    'Strong core, quiet back.'
+  ],
+  indoor_power_1: [
+    'Rate the back first — it decides today.',
+    'Skater jumps: push sideways AND forward.',
+    'Indoor nets: one cue, every ball.',
+    'Trap-bar, never conventional.',
+    'Chest to the toes.'
+  ],
+  indoor_power_2: [
+    'Reactive week. Stiff ankles, short contacts.',
+    'Weighted balls Saturday — full effort.',
+    'Bound, brace, stick.',
+    'Back block keeps the power block alive.'
+  ],
+  outdoor_return: [
+    'Back outside. Warm up 15 min.',
+    'Sprints are back. Attack the crease.',
+    'Checkpoint is coming: 111.'
+  ],
+  checkpoint: [
+    'Taper. Fresh legs, quiet back.',
+    'Checkpoint test: radar on, middle 6.'
+  ],
+  preseason: [
+    'Build the overs. Keep the power.',
+    'Rhythm and spot. Pace comes free.'
+  ],
+  in_season_27: [
+    'Match week. Back block every morning.',
+    'Land tall. Post up.',
+    'Rhythm and spot. Pace comes free.'
+  ],
+  final_test: [
+    'The 125 test. Trust the work.',
+    'Freshness over volume.'
+  ],
   test: [
     'Taper week. Freshness > volume.',
     'Radar day. Warm up long, throw hard.',
@@ -78,7 +120,8 @@ PP.Reminders.buildICS = (days = 90, hour = 8, minute = 0) => {
     const tpl = PP.SESSION_TEMPLATES[sessType];
     const sessLabel = tpl ? tpl.label : 'Rest';
     const summary = `🎯 ${msg}`;
-    const description = `Today: ${sessLabel}\\nBlock: ${block.label}\\nCue: ${msg}\\n\\nOpen the app to build today's session.`;
+    // every reminder also nudges the back routine
+    const description = `Today: ${sessLabel}\\nBlock: ${block.label}\\nCue: ${msg}\\n\\n1) Rate your back  2) 15-min back block  3) Build today's session.`;
     events.push([
       'BEGIN:VEVENT',
       `UID:${uid}`,
@@ -98,7 +141,7 @@ PP.Reminders.buildICS = (days = 90, hour = 8, minute = 0) => {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Pace Program//Reminders v1//EN',
+    'PRODID:-//Pace Program//Reminders v4//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     ...events,

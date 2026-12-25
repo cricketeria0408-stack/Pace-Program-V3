@@ -107,7 +107,10 @@ PP.MILESTONES = [
   { id: 'ses_30',    icon: '📈', title: '30 sessions',       desc: '30 logged',    check: () => PP.state.workoutLog.length >= 30 },
   { id: 'ses_100',   icon: '🎖️', title: '100 sessions',      desc: '100 logged',   check: () => PP.state.workoutLog.length >= 100 },
   { id: 'streak_4',  icon: '🔗', title: '4-week streak',     desc: '4 wk in a row', check: () => PP.getWeekStreak() >= 4 },
-  { id: 'streak_12', icon: '🔗', title: '12-week streak',    desc: '12 wk in a row', check: () => PP.getWeekStreak() >= 12 }
+  { id: 'streak_12', icon: '🔗', title: '12-week streak',    desc: '12 wk in a row', check: () => PP.getWeekStreak() >= 12 },
+  { id: 'back_7',    icon: '🧱', title: 'Back block · 7 days',  desc: '7 days straight',  check: () => PP.getBackStreak() >= 7 },
+  { id: 'back_30',   icon: '🛡️', title: 'Back block · 30 days', desc: '30 days straight', check: () => PP.getBackStreak() >= 30 },
+  { id: 'cp_111',    icon: '🚩', title: 'Checkpoint 111',       desc: '111 km/h',         check: () => (PP.latestSpeed() || 0) >= 111 }
 ];
 
 // Check milestones — returns array of newly unlocked

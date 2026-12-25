@@ -151,6 +151,57 @@ PP.EX = {
     prescribe: (bw, block, prog) => ({ sets: 1, reps: '8-10 balls, full effort', load: 'Match ball + radar',
       cue: 'Warm up thoroughly. Record every ball. Average middle 6.' }) },
 
+  // ----- V4 · BOWLING PLYOS (staged) -----
+  // Stage 1 — landing + stick
+  snap_down: { name: 'Snap-down to stick', cat: 'plyo · S1',
+    prescribe: () => ({ sets: 3, reps: '5', load: 'BW',
+      cue: 'Rise on toes, snap down fast into an athletic stance and FREEZE. Teaches absorbing force without the knee caving.' }) },
+  sl_drop_stick: { name: 'Front-leg drop to stick', cat: 'plyo · S1',
+    prescribe: () => ({ sets: 3, reps: '4 each leg (front leg focus)', load: 'BW · 20cm box',
+      cue: 'Step off, land on your FRONT (left) leg, stick 2s with knee stiff and chest tall. The brace, under impact.' }) },
+  lateral_hop_stick: { name: 'Lateral hop to stick', cat: 'plyo · S1',
+    prescribe: () => ({ sets: 3, reps: '5 each side', load: 'BW',
+      cue: 'Small hop sideways, land on one leg and hold 2s. Hips level, no trunk lean.' }) },
+  // Stage 2 — bounding + lateral power
+  skater_jump: { name: 'Skater jumps (lateral bound)', cat: 'plyo · S2',
+    prescribe: () => ({ sets: 3, reps: '6 each side', load: 'BW',
+      cue: 'Push sideways and forward, land on the outside leg and stick briefly. Lateral drive into the crease.' }) },
+  sl_hop_distance: { name: 'Single-leg hop for distance', cat: 'plyo · S2',
+    prescribe: () => ({ sets: 3, reps: '4 each leg', load: 'BW',
+      cue: 'Max distance, land and stick. Front leg first. Measure it now and then — it tracks with pace.' }) },
+  split_switch_jump: { name: 'Split-stance switch jump', cat: 'plyo · S2',
+    prescribe: () => ({ sets: 3, reps: '6 total', load: 'BW',
+      cue: 'Jump, switch legs in the air, land soft and balanced. Trains the scissor of the back foot → front foot.' }) },
+  // Stage 3 — reactive
+  sl_pogo: { name: 'Single-leg pogo', cat: 'plyo · S3',
+    prescribe: () => ({ sets: 3, reps: '10 each leg', load: 'BW',
+      cue: 'Stiff ankle, minimal contact time. Reflex stiffness for front-foot contact.' }) },
+  bound_to_brace: { name: 'Bound into delivery stride + stick', cat: 'plyo · S3',
+    prescribe: () => ({ sets: 3, reps: '5', load: 'BW',
+      cue: 'Two run-up steps, bound, land in your delivery stride and hold the front-leg brace 2s. The whole action, minus the ball.' }) },
+
+  // ----- V4 · bowling-specific med ball -----
+  mb_stepin_throw: { name: 'Med ball step-in delivery throw', cat: 'power',
+    prescribe: (bw, block, prog) => ({ sets: 4, reps: '4', load: `${PP.medBall()} kg`,
+      cue: 'Three walking steps, land in a front-leg brace, throw hard at the wall from the bowling side. Chest to the toes on release.' }) },
+
+  // ----- V4 · back-friendly + conditioning -----
+  split_iso: { name: 'Split-squat isometric hold', cat: 'strength',
+    prescribe: () => ({ sets: 3, reps: '30s each leg', load: 'BW or light DB',
+      cue: 'Bottom of a split squat, hold still. Leg strength with no impact.' }) },
+  dead_bug: { name: 'Dead bug', cat: 'core',
+    prescribe: () => ({ sets: 3, reps: '8 each side, slow', load: 'BW',
+      cue: 'Lower back stays gently pressed to the floor. Anti-extension core, zero spine flexion.' }) },
+  bike_z2: { name: 'Easy bike / incline walk', cat: 'conditioning',
+    prescribe: () => ({ sets: 1, reps: '30-40 min', load: 'Easy · can talk in full sentences',
+      cue: 'Fat-burn base. No impact on the back. Nose breathing if you can.' }) },
+  bike_intervals: { name: 'Bike intervals', cat: 'conditioning',
+    prescribe: () => ({ sets: 8, reps: '30s hard / 90s easy', load: 'After 8 min warm-up',
+      cue: 'Hard means 9/10 for the 30s. Bike, rower or ski-erg — not running while the back is flaring.' }) },
+  indoor_bowling: { name: 'Indoor nets', cat: 'bowling',
+    prescribe: () => ({ sets: 1, reps: '4-6 overs', load: 'Build 70% → 95% (last over)',
+      cue: 'One cue every ball. Long warm-up — sports halls are cold.' }) },
+
   // ----- MOBILITY -----
   mobility: { name: 'Full-body mobility', cat: 'recovery',
     prescribe: (bw, block, prog) => ({ sets: 1, reps: '15 min', load: 'BW',
@@ -181,6 +232,15 @@ PP.SESSION_TEMPLATES = {
   gym_speed_peak:   { label: 'GYM · SPEED PEAK',     ex: ['hill_sprints','sprints_25','mbchest','mbover','landmine','ffciso'] },
   test_bowling:     { label: 'BOWLING · SPEED TEST', ex: ['mobility','ffciso','test_effort'] },
   light_prep:       { label: 'LIGHT PREP',           ex: ['mobility','pogo','ffciso'] },
+  // ----- V4 -----
+  gym_reset_strength: { label: 'RESET · STRENGTH',       ex: ['pogo','plyo_stage','goblet_squat','hip_thrust','slrdl','db_row','suitcase','pallof','ffciso'] },
+  plyo_landing:       { label: 'PLYO · LANDING (S1)',    ex: ['pogo','plyo_stage','mbchest','mb_scoop','side_plank','ffciso'] },
+  cond_intervals:     { label: 'CONDITIONING · INTERVALS', ex: ['bike_intervals','pallof'] },
+  cond_easy:          { label: 'CONDITIONING · EASY',    ex: ['bike_z2'] },
+  plyo_power:         { label: 'PLYO · BOWLING POWER',   ex: ['pogo','plyo_stage','mb_stepin_throw','mbchest','mbover','landmine','bulg','ffciso'] },
+  gym_strength_power: { label: 'GYM · STRENGTH-POWER',   ex: ['tbdl','bulg','hip_thrust','pullup','db_row','landmine','suitcase','ffciso'] },
+  indoor_nets:        { label: 'BOWLING · INDOOR NETS',  ex: ['ffciso','indoor_bowling'] },
+  back_recovery:      { label: 'BACK RECOVERY DAY',      ex: ['bike_z2','dead_bug','side_plank'] },
   off:              { label: 'REST DAY',             ex: [] }
 };
 
@@ -206,7 +266,15 @@ PP.getSessionNote = (sessType) => {
     gym_speed_peak: 'Peak speed block. Hill sprints, med ball, landmine.',
     test_bowling: 'SPEED TEST DAY. Full warm-up. Radar on. 8-10 balls. Log every one.',
     light_prep: 'Freshness session. Move, don\'t fatigue.',
-    off: 'Full rest. Walk, hydrate, sleep. Recovery is training.'
+    off: 'Full rest. Walk, hydrate, sleep. Recovery is training.',
+    gym_reset_strength: 'Back reset block. Strength base, light hinge practice, stage-1 landings. Nothing should hurt — if it does, swap it.',
+    plyo_landing: 'Stage 1: learn to land and stick. Quality over height. The front leg brace starts here.',
+    cond_intervals: 'Fat-burn intervals on the bike. Back-friendly. 25 min total.',
+    cond_easy: 'Easy aerobic work. Burns fat, helps recovery, zero impact.',
+    plyo_power: 'Bowling-specific power. Plyo stage set by your block — drops a stage automatically if the back flared this week.',
+    gym_strength_power: 'Heavy strength + power. Trap-bar only, never conventional deadlift.',
+    indoor_nets: 'Indoor nets. Short spell, high quality. One cue every ball.',
+    back_recovery: 'Back rated 5+ today. No gym power, no bowling. Back block, easy bike, gentle core. Rate again tomorrow.'
   };
   return notes[sessType] || '';
 };

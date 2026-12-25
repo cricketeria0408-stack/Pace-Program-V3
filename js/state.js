@@ -4,7 +4,7 @@
 window.PP = window.PP || {};
 
 PP.STORAGE_KEY = 'pace-program-v2'; // keep same key so existing installs carry over
-PP.SCHEMA = 3;
+PP.SCHEMA = 4;
 
 PP.defaults = () => ({
   schema: PP.SCHEMA,
@@ -17,8 +17,10 @@ PP.defaults = () => ({
   program: {
     baseline: null,
     target: 125,
-    targetDate: '2027-03-31',
-    startDate: new Date().toISOString().slice(0, 10)
+    targetDate: '2027-08-31',
+    startDate: new Date().toISOString().slice(0, 10),
+    checkpoint: { date: '2027-03-31', speed: 111 },
+    replans: []
   },
   coaching: {
     activeCue: {
@@ -38,6 +40,7 @@ PP.defaults = () => ({
   exerciseState: {},
   faultTracking: {},  // { faultId: {status,escalated,firstSeen,lastSeen,consecutiveSeen,consecutiveAbsent,returned,logCount} }
   drillLog: [],       // { date, faultId, drillIdx }
+  backLog: [],        // v4: { date, pain: 0-10|null, items: [idx] }
   milestones: {},
   meta: { firstOpen: new Date().toISOString(), lastOpen: null }
 });
@@ -62,6 +65,23 @@ PP.migrate = (old) => {
   s.exerciseState = old.exerciseState || {};
   s.faultTracking = old.faultTracking || {};
   s.drillLog = old.drillLog || [];
+  s.backLog = old.backLog || [];
+  s.program.replans = s.program.replans || [];
+  // ---- v4 re-plan (Dec 2026): current pace 106, 125 moved to end of Aug 2027, checkpoint 111 end of March ----
+  if (!old.schema || old.schema < 4) {
+    s.program.replans.push({
+      date: '2026-12-25',
+      reason: 'Behind timeline (106 km/h), recurring low-back flare, winter indoors until end of Feb',
+      from: { baseline: s.program.baseline, target: s.program.target, targetDate: s.program.targetDate, startDate: s.program.startDate },
+      to:   { baseline: 106, target: 125, targetDate: '2027-08-31', startDate: '2026-12-25' }
+    });
+    s.program.baseline = 106;
+    s.program.target = 125;
+    s.program.targetDate = '2027-08-31';
+    s.program.startDate = '2026-12-25';
+    s.program.checkpoint = { date: '2027-03-31', speed: 111 };
+  }
+  s.program.checkpoint = s.program.checkpoint || { date: '2027-03-31', speed: 111 };
   s.milestones = old.milestones || {};
   s.meta = Object.assign({}, d.meta, old.meta || {});
   s.schema = PP.SCHEMA;
@@ -90,8 +110,9 @@ PP.state = PP.load();
 PP.state.meta.lastOpen = new Date().toISOString();
 
 // ============= Utilities =============
-PP.today = () => new Date().toISOString().slice(0, 10);
-PP.fmtDate = (d) => new Date(d).toISOString().slice(0, 10);
+PP.localDate = (d = new Date()) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+PP.today = () => PP.localDate();
+PP.fmtDate = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) ? d : PP.localDate(d);
 PP.addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 PP.daysBetween = (a, b) => Math.round((new Date(b) - new Date(a)) / (1000 * 60 * 60 * 24));
 PP.roundTo = (v, step) => Math.round(v / step) * step;
